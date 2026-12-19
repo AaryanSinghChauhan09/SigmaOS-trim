@@ -1,6 +1,6 @@
 ---
 name: sigmaos-trim-maintenance
-description: Maintain SigmaOS-trim (sigmaos): SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style).
+description: "Maintain SigmaOS-trim (sigmaos): SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style)."
 ---
 
 # SigmaOS-trim Maintenance & Parity Skill
