@@ -4,7 +4,7 @@ SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.
 
 ## Overview
 
-`SigmaOS-trim` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-trim` — SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style). It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
