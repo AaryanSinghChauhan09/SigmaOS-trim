@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-trim
 - **Description:** SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style).
-- **Implementation:** shell tool(s): `sigmaos-trim`
+- **Implementation:** 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-trim`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: fix build/test gates in wiki staging and agent rules (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 

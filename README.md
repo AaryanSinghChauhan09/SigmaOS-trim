@@ -23,6 +23,17 @@ Exit code: 0 ok, 1 usage error, 2 fstrim/systemd missing.
 
 bash -n clean; status verified against live fstrim.timer
 
+## Quick start
+
+```sh
+./sigmaos-trim --help
+```
+
+## What's next
+
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## Build & Test
 
 ```sh
