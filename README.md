@@ -1,6 +1,6 @@
 # SigmaOS-trim
 
-- **Description:** SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style).
+- **Description:** SSD TRIM/discard management — fstrim wrapper plus pure-sysfs discard inspection: fs (mounted filesystems + discard capability), plan (dry-run of what fstrim -a would trim), check DEVICE (discard_granularity/max_bytes/rotational). Partition→whole-disk normalization for nvme/mmcblk/sd*.
 - **Kind:** system_tool
 - **Language:** Shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-trim`
@@ -21,7 +21,7 @@ Exit code: 0 ok, 1 usage error, 2 fstrim/systemd missing.
 
 ## Test evidence
 
-bash -n clean; status verified against live fstrim.timer
+bash -n clean; live-verified fs/plan/check on real sysfs (nvme0n1 discard attrs)
 
 ## Quick start
 

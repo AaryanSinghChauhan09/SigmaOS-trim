@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # sigmaos-trim — SSD TRIM/discard management for SigmaOS.
 # fstrim wrapper: run trim on all/mounted filesystems, show timer status.
+# Adds pure-sysfs commands: fs (mounted filesystems + discard capability),
+# plan (dry-run showing what would be trimmed), check DEVICE (discard attrs).
 # Inspired by Debian util-linux fstrim and GNOME Disks' trim scheduler.
 #
 # Commands:
 #   sigmaos-trim              Trim all supported mounted filesystems
+#   sigmaos-trim fs           List mounted filesystems + discard support
+#   sigmaos-trim plan         Dry-run: show which mounts fstrim would trim
+#   sigmaos-trim check DEV    Show discard attributes for block device DEV
 #   sigmaos-trim status       Show fstrim.timer status and last run
-#   sigmaos-trim timer        Show/enable the weekly fstrim timer
+#   sigmaos-trim timer [cmd]  show|enable|disable|start weekly fstrim timer
 #   sigmaos-trim MOUNTPOINT   Trim a single mountpoint
 #   -h, --help                Show this help
 #
@@ -17,20 +22,98 @@ PROG="sigmaos-trim"
 SUDO="${SIGMAOS_SUDO:-sudo}"
 FSTRIM="${SIGMAOS_TRIM_FSTRIM:-fstrim}"
 SYSTEMCTL="${SIGMAOS_TRIM_SYSTEMCTL:-systemctl}"
+PROC_MOUNTS="${SIGMAOS_PROC_MOUNTS:-/proc/mounts}"
+SYS_BLOCK="${SIGMAOS_SYS_BLOCK:-/sys/block}"
 
 usage() {
     cat <<EOF
 Usage: $PROG <command|MOUNTPOINT>
 
   (no args)      Trim all mounted filesystems that support discard
+  fs             List mounted filesystems with discard capability
+  plan           Dry-run: mounts fstrim would trim (no changes)
+  check DEV      Discard attributes for block device DEV (e.g. sda, nvme0n1)
   status         Show fstrim.timer and fstrim.service state
-  timer          Show weekly fstrim timer; enable with 'timer enable'
+  timer [CMD]    show|enable|disable|start the weekly fstrim timer
   MOUNTPOINT     Trim one mountpoint (e.g. /, /home)
   -h, --help     Show this help
 EOF
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
+
+dev_supports_discard() { # block dev name -> 0 if queue/discard_granularity exists and >0
+    local g="$SYS_BLOCK/$1/queue/discard_granularity"
+    [[ -r "$g" ]] || return 1
+    [[ "$(cat "$g" 2>/dev/null)" != "0" ]]
+}
+
+whole_disk() { # partition dev name -> whole-disk dev name
+    local b="$1"
+    case "$b" in
+        nvme*n*p[0-9]*) echo "${b%%p*}" ;;      # nvme0n1p2 -> nvme0n1
+        mmcblk*p[0-9]*) echo "${b%%p*}" ;;      # mmcblk0p1 -> mmcblk0
+        *[0-9])         echo "${b%[0-9]*}" ;;   # sda1 -> sda, loop0 -> loop (approx)
+        *)             echo "$b" ;;
+    esac
+}
+
+dev_for_mount() { # mountpoint -> root block device basename (nvme0n1p2->nvme0n1)
+    local src mp fstype b
+    while read -r src mp fstype opts dump pass; do
+        [[ "$mp" == "$1" ]] || continue
+        case "$src" in
+            /dev/*) echo "$(whole_disk "$(basename "$src")")" ;;
+        esac
+        return 0
+    done < "$PROC_MOUNTS"
+}
+
+cmd_fs() {
+    printf '%-24s %-10s %-14s %s\n' MOUNTPOINT FSTYPE DEVICE DISCARD
+    local mp fstype src dev dg
+    while read -r src mp fstype opts dump pass; do
+        [[ "$src" == /dev/* ]] || continue
+        case "$fstype" in proc|sysfs|devpts|tmpfs|cgroup*|overlay|squashfs|debugfs|tracefs|securityfs|pstore|bpf|configfs|fusectl|hugetlbfs|mqueue|autofs|binfmt_misc|efivarfs|nsfs|ramfs) continue ;; esac
+        dev=$(basename "$src")
+        dg=$(dev_for_mount "$mp")
+        if [[ -n "$dg" ]] && dev_supports_discard "$dg"; then d="yes"; else d="no"; fi
+        printf '%-24s %-10s %-14s %s\n' "$mp" "$fstype" "$dev" "$d"
+    done < "$PROC_MOUNTS"
+}
+
+cmd_plan() {
+    have "$FSTRIM" || { echo "$PROG: fstrim not found (util-linux required)" >&2; return 2; }
+    echo "== mounts fstrim -a would process =="
+    local mp fstype src dev dg d
+    while read -r src mp fstype opts dump pass; do
+        [[ "$src" == /dev/* ]] || continue
+        case "$fstype" in proc|sysfs|devpts|tmpfs|cgroup*|overlay|squashfs|debugfs|tracefs|securityfs|pstore|bpf|configfs|fusectl|hugetlbfs|mqueue|autofs|binfmt_misc|efivarfs|nsfs|ramfs) continue ;; esac
+        dev=$(basename "$src"); dg=$(dev_for_mount "$mp")
+        if [[ -n "$dg" ]] && dev_supports_discard "$dg"; then d="trim"; else d="skip (no discard)"; fi
+        printf '%-24s %-10s %s\n' "$mp" "$fstype" "$d"
+    done < "$PROC_MOUNTS"
+    echo
+    echo "dry-run only — run '$PROG' to trim, or '$SUDO $FSTRIM -av' for verbose"
+}
+
+cmd_check() {
+    local dev="${1:-}"
+    [[ -n "$dev" ]] || { echo "Usage: $PROG check DEVICE (e.g. sda, nvme0n1)" >&2; return 1; }
+    # accept partition names too — normalize to whole disk where obvious
+    local base="$dev"
+    [[ -d "$SYS_BLOCK/$base" ]] || base=$(whole_disk "$dev")
+    local d="$SYS_BLOCK/$base"
+    [[ -d "$d" ]] || { echo "$PROG: no such block device: $dev" >&2; return 1; }
+    echo "device:    $base"
+    echo "model:     $(cat "$d/device/model" 2>/dev/null | tr -d ' ')"
+    echo "size:      $(cat "$d/size" 2>/dev/null) sectors (512B)"
+    echo "rotational: $(cat "$d/queue/rotational" 2>/dev/null || echo '?')"
+    echo "discard_granularity: $(cat "$d/queue/discard_granularity" 2>/dev/null || echo 'n/a')"
+    echo "discard_max_bytes:   $(cat "$d/queue/discard_max_bytes" 2>/dev/null || echo 'n/a')"
+    echo "discard_max_hw_bytes:$(cat "$d/queue/discard_max_hw_bytes" 2>/dev/null || echo 'n/a')"
+    echo "supports_discard:    $(dev_supports_discard "$base" && echo yes || echo no)"
+}
 
 cmd_status() {
     have "$SYSTEMCTL" || { echo "$PROG: systemctl not found" >&2; return 2; }
@@ -67,6 +150,9 @@ run_trim() { # $1=mountpoint-or-empty
 }
 
 case "${1:-}" in
+    fs)       cmd_fs ;;
+    plan)     cmd_plan ;;
+    check)    shift; cmd_check "$@" ;;
     status)   cmd_status ;;
     timer)    shift; cmd_timer "$@" ;;
     -h|--help|help) usage; exit 0 ;;

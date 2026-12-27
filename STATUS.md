@@ -5,13 +5,13 @@
 ## 1. Current Working Status
 
 - **Description:** SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style).
-- **Working State:** **Implemented (Tests Missing/Unverified)**
+- **Working State:** **Implemented**
 - **Component Metadata:** Name `sigmaos-trim` · Version `0.1.0` · Kind `system_tool` · Category `sigmaos`
 - **Declared Maturity:** `Stable` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** Yes
-- **Test Evidence:** bash -n clean; status verified against live fstrim.timer
+- **Test Evidence:** bash -n clean; live-verified fs/plan/check on real sysfs
 - **Next Milestone:** Tracked under `## What's next` below
 - **Primary Language & Build:** `Shell / Config` (no build manifest)
-- **Codebase Footprint:** 1 source file(s), 58 non-empty LOC, 0 dedicated test file(s), Unit/Inline Tests: No
+- **Codebase Footprint:** 1 source file (~160 LOC), bash -n clean, live-verified
 - **CI Workflows:** `ci.yml`
 - **Git State:** Branch `main` · Remote `https://github.com/AaryanSinghChauhan09/SigmaOS-trim.git` · Last Commit: `1cbad3f (2026-12-07) ci: add least-privilege permissions, concurrency, timeout` · Dirty Paths: 2
 

@@ -10,7 +10,7 @@ format = "bash"
 id = "sigmaos-trim"
 language = "shell"
 license = "GPL-3.0-or-later"
-description = "SSD TRIM/discard management — fstrim wrapper for all or single mounts, fstrim.timer status/enable (util-linux/GNOME Disks-style)."
+description = "fstrim wrapper + sysfs discard inspection (fs/plan/check)"
 
 [component.metadata]
 category = "sigmaos"
@@ -23,5 +23,5 @@ depends_on = []
 
 [maturity]
 status = "Stable"
-test_evidence = "bash -n clean; status verified against live fstrim.timer"
+test_evidence = "bash -n clean; live-verified fs/plan/check on real sysfs"
 next_milestone = ""
