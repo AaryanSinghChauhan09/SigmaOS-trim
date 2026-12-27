@@ -1,8 +1,8 @@
 # SigmaOS-trim
 
-- **Description:** SSD TRIM/discard management — fstrim wrapper plus pure-sysfs discard inspection: fs (mounted filesystems + discard capability), plan (dry-run of what fstrim -a would trim), check DEVICE (discard_granularity/max_bytes/rotational). Partition→whole-disk normalization for nvme/mmcblk/sd*.
+- **Description:** fstrim wrapper + sysfs discard inspection (fs/plan/check)
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-trim`
 - **Tests:** `tests/` present
 - **Provides:** `storage_maintenance`
@@ -11,8 +11,11 @@
 
 ```
 sigmaos-trim              Trim all supported mounted filesystems
+  sigmaos-trim fs           List mounted filesystems + discard support
+  sigmaos-trim plan         Dry-run: show which mounts fstrim would trim
+  sigmaos-trim check DEV    Show discard attributes for block device DEV
   sigmaos-trim status       Show fstrim.timer status and last run
-  sigmaos-trim timer        Show/enable the weekly fstrim timer
+  sigmaos-trim timer [cmd]  show|enable|disable|start weekly fstrim timer
   sigmaos-trim MOUNTPOINT   Trim a single mountpoint
   -h, --help                Show this help
 
@@ -21,12 +24,13 @@ Exit code: 0 ok, 1 usage error, 2 fstrim/systemd missing.
 
 ## Test evidence
 
-bash -n clean; live-verified fs/plan/check on real sysfs (nvme0n1 discard attrs)
+bash -n clean; live-verified fs/plan/check on real sysfs
 
 ## Quick start
 
 ```sh
 ./sigmaos-trim --help
+./sigmaos-trim --dry-run   # safe preview where supported
 ```
 
 ## What's next
