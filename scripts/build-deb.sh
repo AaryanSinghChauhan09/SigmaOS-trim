@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: fstrim wrapper + sysfs discard inspection (fs/plan/check)
- fstrim wrapper + sysfs discard inspection (fs/plan/check)
+ SigmaOS component: fstrim wrapper + sysfs discard inspection (fs/plan/check)
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
