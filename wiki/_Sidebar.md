@@ -1,6 +1,7 @@
 ## SigmaOS-trim
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-trim — Development Plan
 - [trim_Wiki](trim_Wiki.md) — SigmaOS-trim Component Wiki
 
 ## Fleet
