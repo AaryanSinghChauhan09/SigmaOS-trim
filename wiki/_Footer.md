@@ -1,0 +1,1 @@
+**SigmaOS-trim** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-trim) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-trim/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
